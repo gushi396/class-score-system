@@ -62,3 +62,8 @@ ul.errorMessage, ul.actionError, ul.actionMessage { list-style: none; margin: 0;
     .summary { flex-direction: column; }
     th, td { padding: 7px 6px; }
 }
+
+/* 学生管理页：行内表单、工具栏 */
+form.inline { display: inline; margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 14px; }
+.toolbar select, .toolbar input[type=text] { padding: 5px 8px; border: 1px solid #ccd3dc; border-radius: 4px; font-size: 14px; }

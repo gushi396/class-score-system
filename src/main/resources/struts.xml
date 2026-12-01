@@ -112,6 +112,41 @@
             <result name="input">/WEB-INF/jsp/teacher/course-edit.jsp</result>
             <result name="success" type="redirectAction">courses</result>
         </action>
+
+        <!-- 课程学生管理：查看选课学生、加入（勾选 / 学号 / 整班）、移出 -->
+        <action name="courseStudents" class="com.kmu.score.action.teacher.CourseStudentsAction">
+            <result>/WEB-INF/jsp/teacher/course-students.jsp</result>
+        </action>
+        <action name="enrollAdd" class="com.kmu.score.action.teacher.EnrollAction" method="add">
+            <result type="redirectAction">
+                <param name="actionName">courseStudents</param>
+                <param name="courseId">${courseId}</param>
+            </result>
+        </action>
+        <action name="enrollClass" class="com.kmu.score.action.teacher.EnrollAction" method="addClass">
+            <result type="redirectAction">
+                <param name="actionName">courseStudents</param>
+                <param name="courseId">${courseId}</param>
+            </result>
+        </action>
+        <action name="enrollRemove" class="com.kmu.score.action.teacher.EnrollAction" method="remove">
+            <result type="redirectAction">
+                <param name="actionName">courseStudents</param>
+                <param name="courseId">${courseId}</param>
+            </result>
+        </action>
+
+        <!-- 修改学生信息；校验文件：StudentAction-studentUpdate-validation.xml -->
+        <action name="studentEdit" class="com.kmu.score.action.teacher.StudentAction" method="editInput">
+            <result name="input">/WEB-INF/jsp/teacher/student-edit.jsp</result>
+        </action>
+        <action name="studentUpdate" class="com.kmu.score.action.teacher.StudentAction" method="update">
+            <result name="input">/WEB-INF/jsp/teacher/student-edit.jsp</result>
+            <result name="success" type="redirectAction">
+                <param name="actionName">courseStudents</param>
+                <param name="courseId">${courseId}</param>
+            </result>
+        </action>
     </package>
 
     <!-- 学生：查询自己的成绩 -->

@@ -19,6 +19,7 @@
                 <td><c:out value="${c.teacherName}"/></td>
                 <td>
                     <a class="btn btn-sm" href="${ctx}/teacher/scores.action?courseId=${c.id}">录入 / 修改成绩</a>
+                    <a class="btn btn-sm btn-light" href="${ctx}/teacher/courseStudents.action?courseId=${c.id}">学生管理</a>
                     <a class="btn btn-sm btn-light" href="${ctx}/teacher/courseEdit.action?id=${c.id}">编辑课程</a>
                 </td>
             </tr>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE validators PUBLIC
+        "-//Apache Struts//XWork Validator 1.0.3//EN"
+        "https://struts.apache.org/dtds/xwork-validator-1.0.3.dtd">
+<!-- 修改学生信息的校验（只对 studentUpdate 生效）。学号是否重复在 Action 中查库检查。 -->
+<validators>
+    <field name="studentNo">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="student.no.required"/>
+        </field-validator>
+        <field-validator type="regex">
+            <param name="regex"><![CDATA[^\d{6,20}$]]></param>
+            <message key="student.no.format"/>
+        </field-validator>
+    </field>
+    <field name="name">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="student.name.required"/>
+        </field-validator>
+        <field-validator type="stringlength">
+            <param name="maxLength">32</param>
+            <message key="student.name.length"/>
+        </field-validator>
+    </field>
+    <field name="className">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="student.class.required"/>
+        </field-validator>
+        <field-validator type="stringlength">
+            <param name="maxLength">40</param>
+            <message key="student.class.length"/>
+        </field-validator>
+    </field>
+</validators>
