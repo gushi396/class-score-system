@@ -5,6 +5,12 @@
          version="4.0">
     <display-name>J.4A 班级学生成绩管理系统</display-name>
 
+    <!-- JSTL fmt 标签的默认区域：浏览器没有发送 Accept-Language 时，fmt:formatNumber 也能按格式输出 -->
+    <context-param>
+        <param-name>javax.servlet.jsp.jstl.fmt.locale</param-name>
+        <param-value>zh_CN</param-value>
+    </context-param>
+
     <!-- Struts 2 核心过滤器（6.x，javax 包）；静态资源 /static/ 直接交给 Tomcat -->
     <filter>
         <filter-name>struts2</filter-name>
