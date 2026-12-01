@@ -21,7 +21,13 @@ public class LoginAction extends BaseAction {
 
     @Override
     public String execute() throws Exception {
-        LoginUser user = userDao.login(role, username.trim(), password);
+        String name = username.trim();
+        LoginUser user = userDao.login(role, name, password);
+        if (user == null) {
+            // 身份选错时（如学生忘了切换到“学生”）自动按另一种身份再试一次
+            String other = "STUDENT".equals(role) ? "TEACHER" : "STUDENT";
+            user = userDao.login(other, name, password);
+        }
         if (user == null) {
             addActionError(getText("login.failed"));
             return INPUT;
