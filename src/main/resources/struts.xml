@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 6.0//EN"
+        "https://struts.apache.org/dtds/struts-6.0.dtd">
+<!--
+  J.4A 班级学生成绩管理系统 —— Struts 2 配置
+  URL 规则：/命名空间/动作名.action
+    /          login、doLogin、logout          （不需要登录）
+    /teacher   courses、scores、scoreEdit、scoreSave、stats   （teacherStack：必须是教师）
+    /student   scores                           （studentStack：必须是学生）
+-->
+<struts>
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.action.extension" value="action"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <!-- simple 主题：s: 标签只输出原生 HTML，样式由 style.css 控制 -->
+    <constant name="struts.ui.theme" value="simple"/>
+    <!-- 校验 / 类型转换提示文字 -->
+    <constant name="struts.custom.i18n.resources" value="messages"/>
+    <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+
+    <!-- 公共父包：自定义拦截器、拦截器栈、全局结果 -->
+    <package name="base" extends="struts-default" abstract="true">
+        <interceptors>
+            <interceptor name="loginCheck" class="com.kmu.score.interceptor.LoginInterceptor"/>
+            <interceptor-stack name="teacherStack">
+                <interceptor-ref name="loginCheck"><param name="role">TEACHER</param></interceptor-ref>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+            <interceptor-stack name="studentStack">
+                <interceptor-ref name="loginCheck"><param name="role">STUDENT</param></interceptor-ref>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+        </interceptors>
+
+        <global-results>
+            <result name="login" type="redirectAction">
+                <param name="namespace">/</param>
+                <param name="actionName">login</param>
+            </result>
+            <result name="forbidden">/WEB-INF/jsp/error/forbidden.jsp</result>
+            <result name="error">/WEB-INF/jsp/error/error.jsp</result>
+        </global-results>
+
+        <global-exception-mappings>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+    </package>
+
+    <!-- 登录 / 退出 -->
+    <package name="public" namespace="/" extends="base">
+        <action name="login" class="com.kmu.score.action.LoginAction" method="input">
+            <result name="input">/WEB-INF/jsp/login.jsp</result>
+        </action>
+        <!-- 校验文件：LoginAction-doLogin-validation.xml -->
+        <action name="doLogin" class="com.kmu.score.action.LoginAction">
+            <result name="input">/WEB-INF/jsp/login.jsp</result>
+            <result name="teacher" type="redirectAction">
+                <param name="namespace">/teacher</param>
+                <param name="actionName">courses</param>
+            </result>
+            <result name="student" type="redirectAction">
+                <param name="namespace">/student</param>
+                <param name="actionName">scores</param>
+            </result>
+        </action>
+        <action name="logout" class="com.kmu.score.action.LogoutAction">
+            <result type="redirectAction">login</result>
+        </action>
+    </package>
+
+    <!-- 教师：我的课程、成绩录入/修改、课程统计 -->
+    <package name="teacher" namespace="/teacher" extends="base">
+        <default-interceptor-ref name="teacherStack"/>
+
+        <action name="courses" class="com.kmu.score.action.teacher.CourseListAction">
+            <result>/WEB-INF/jsp/teacher/courses.jsp</result>
+        </action>
+        <action name="scores" class="com.kmu.score.action.teacher.ScoreListAction">
+            <result>/WEB-INF/jsp/teacher/scores.jsp</result>
+        </action>
+        <!-- 打开录入/修改表单（input 方法不做校验） -->
+        <action name="scoreEdit" class="com.kmu.score.action.teacher.ScoreEditAction" method="input">
+            <result name="input">/WEB-INF/jsp/teacher/score-edit.jsp</result>
+        </action>
+        <!-- 保存成绩；校验文件：ScoreEditAction-scoreSave-validation.xml（0~100） -->
+        <action name="scoreSave" class="com.kmu.score.action.teacher.ScoreEditAction" method="save">
+            <result name="input">/WEB-INF/jsp/teacher/score-edit.jsp</result>
+            <result name="success" type="redirectAction">
+                <param name="actionName">scores</param>
+                <param name="courseId">${model.courseId}</param>
+                <param name="savedId">${model.studentId}</param>
+            </result>
+        </action>
+        <action name="stats" class="com.kmu.score.action.teacher.StatsAction">
+            <result>/WEB-INF/jsp/teacher/stats.jsp</result>
+        </action>
+    </package>
+
+    <!-- 学生：查询自己的成绩 -->
+    <package name="student" namespace="/student" extends="base">
+        <default-interceptor-ref name="studentStack"/>
+        <action name="scores" class="com.kmu.score.action.student.MyScoreAction">
+            <result>/WEB-INF/jsp/student/scores.jsp</result>
+        </action>
+    </package>
+</struts>
