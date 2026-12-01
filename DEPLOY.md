@@ -20,7 +20,8 @@ sudo bash deploy/install-ubuntu.sh
 1. `apt` 安装 `openjdk-11-jdk-headless`、`mysql-server`；从 Apache 官网下载 Maven 3.9.x 到 `/opt/maven`
    （Ubuntu 22.04 源里的 Maven 是 3.6.3，不满足 3.8+ 的要求）
 2. 导入 `sql/schema.sql`、`sql/data.sql`，创建 MySQL 用户 `sm@localhost`（密码 `123456`），授权 `score_db.*`
-   - 数据库已存在时跳过导入；需要恢复演示数据：`sudo RESET_DB=1 bash deploy/install-ubuntu.sh`
+   - 数据库已存在时跳过导入，只执行升级脚本 `sql/migrate-v2.sql`（补建选课表，可重复执行）；
+     需要恢复演示数据：`sudo RESET_DB=1 bash deploy/install-ubuntu.sh`
 3. 下载 Tomcat 9.0.124 解压到 `/opt/tomcat9`，创建系统用户 `tomcat`
 4. 写入 systemd 服务 `/etc/systemd/system/tomcat9.service`，数据库连接通过环境变量注入：
    `SM_DB_URL`、`SM_DB_USER=sm`、`SM_DB_PASSWORD=123456`（代码仓库里不保存密码）
@@ -38,6 +39,7 @@ sudo apt install -y openjdk-11-jdk-headless mysql-server
 
 sudo mysql < sql/schema.sql
 sudo mysql < sql/data.sql
+# 已经用旧版本建过库、不想清空数据时，改为只执行：sudo mysql < sql/migrate-v2.sql
 sudo mysql -e "CREATE USER 'sm'@'localhost' IDENTIFIED BY '123456'; GRANT ALL ON score_db.* TO 'sm'@'localhost';"
 
 mvn clean package

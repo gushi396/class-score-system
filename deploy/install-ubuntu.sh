@@ -45,6 +45,9 @@ if [ "${RESET_DB:-0}" = "1" ] || ! mysql -uroot -e "USE ${DB_NAME}" 2>/dev/null;
     echo "已导入 schema.sql + data.sql"
 else
     echo "数据库已存在，跳过导入（需要重置请加 RESET_DB=1）"
+    # 旧版本数据库没有选课表：执行升级脚本（可重复执行）
+    mysql -uroot --default-character-set=utf8mb4 < "$APP_DIR/sql/migrate-v2.sql"
+    echo "已执行 migrate-v2.sql（选课表 course_student）"
 fi
 mysql -uroot <<SQL
 CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASS}';
