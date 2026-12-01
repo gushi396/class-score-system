@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE validators PUBLIC
+        "-//Apache Struts//XWork Validator 1.0.3//EN"
+        "https://struts.apache.org/dtds/xwork-validator-1.0.3.dtd">
+<!-- 保存成绩的校验（只对 scoreSave 生效）。ModelDriven 下字段名直接写模型的属性名 score。
+     不是数字的情况由类型转换（ScoreConverter + conversionError 拦截器）先报错。 -->
+<validators>
+    <field name="score">
+        <field-validator type="required" short-circuit="true">
+            <message key="score.required"/>
+        </field-validator>
+        <field-validator type="double">
+            <param name="minInclusive">0</param>
+            <param name="maxInclusive">100</param>
+            <message key="score.range"/>
+        </field-validator>
+    </field>
+</validators>
