@@ -32,6 +32,16 @@ CREATE TABLE course (
     CONSTRAINT fk_course_teacher FOREIGN KEY (teacher_id) REFERENCES teacher(id)
 ) ENGINE=InnoDB COMMENT='课程';
 
+-- 选课：课程有哪些学生（成绩列表、录入、统计都只针对选了这门课的学生）
+CREATE TABLE course_student (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    course_id  INT NOT NULL,
+    student_id INT NOT NULL,
+    UNIQUE KEY uk_course_student (course_id, student_id),
+    CONSTRAINT fk_cs_course  FOREIGN KEY (course_id)  REFERENCES course(id),
+    CONSTRAINT fk_cs_student FOREIGN KEY (student_id) REFERENCES student(id)
+) ENGINE=InnoDB COMMENT='选课';
+
 -- 成绩：同一学生同一课程只能有一条成绩（唯一约束），分数 0~100
 CREATE TABLE score (
     id         INT AUTO_INCREMENT PRIMARY KEY,

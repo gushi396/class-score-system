@@ -25,6 +25,10 @@ INSERT INTO student (id, student_no, password_hash, name, class_name) VALUES
 (11, '2024110111', '$2a$10$7c9OZgoNRqQwozfWkuvvHuo2BJZKl7px8MXVkzq6pM9kTnFE80axa', '徐浩', '软件工程2401班'),
 (12, '2024110112', '$2a$10$7c9OZgoNRqQwozfWkuvvHuo2BJZKl7px8MXVkzq6pM9kTnFE80axa', '孙悦', '软件工程2401班');
 
+-- 选课：12 名学生都选了 3 门课程
+INSERT INTO course_student (course_id, student_id)
+SELECT c.id, s.id FROM course c CROSS JOIN student s ORDER BY c.id, s.id;
+
 -- 成绩（数据库原理有 2 名学生尚未录入，用于演示教师录入）
 INSERT INTO score (student_id, course_id, score) VALUES
 (1, 1, 88),
