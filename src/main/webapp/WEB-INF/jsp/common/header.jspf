@@ -20,6 +20,7 @@
             <c:choose>
                 <c:when test="${me.teacher}">
                     <a href="${ctx}/teacher/courses.action" class="${nav == 'courses' ? 'active' : ''}">我的课程</a>
+                    <a href="${ctx}/teacher/studentAdd.action" class="${nav == 'studentAdd' ? 'active' : ''}">录入学生</a>
                     <a href="${ctx}/teacher/stats.action" class="${nav == 'stats' ? 'active' : ''}">成绩统计</a>
                 </c:when>
                 <c:when test="${me.student}">

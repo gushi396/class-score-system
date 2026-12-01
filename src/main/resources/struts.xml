@@ -136,6 +136,19 @@
             </result>
         </action>
 
+        <!-- 录入新学生（初始密码 123456），可同时加入一门课程；校验文件：StudentAction-studentSave-validation.xml -->
+        <action name="studentAdd" class="com.kmu.score.action.teacher.StudentAction" method="addInput">
+            <result name="input">/WEB-INF/jsp/teacher/student-edit.jsp</result>
+        </action>
+        <action name="studentSave" class="com.kmu.score.action.teacher.StudentAction" method="add">
+            <result name="input">/WEB-INF/jsp/teacher/student-edit.jsp</result>
+            <result name="success" type="redirectAction">studentAdd</result>
+            <result name="enrolled" type="redirectAction">
+                <param name="actionName">courseStudents</param>
+                <param name="courseId">${courseId}</param>
+            </result>
+        </action>
+
         <!-- 修改学生信息；校验文件：StudentAction-studentUpdate-validation.xml -->
         <action name="studentEdit" class="com.kmu.score.action.teacher.StudentAction" method="editInput">
             <result name="input">/WEB-INF/jsp/teacher/student-edit.jsp</result>
