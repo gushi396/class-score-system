@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # J.4A 班级学生成绩管理系统 —— Ubuntu 22.04 一键部署脚本
-# 安装：JDK 11、Maven、MySQL 8、Tomcat 9（/opt/tomcat9），建库 score_db、用户 sm/123456，
+# 安装：JDK 11、Maven 3.9（/opt/maven）、MySQL 8、Tomcat 9（/opt/tomcat9），建库 score_db、用户 sm/123456，
 #       打包并部署到 http://<虚拟机IP>:8080/score-sys/
 # 用法（在项目根目录执行）：  sudo bash deploy/install-ubuntu.sh
 # 重新导入演示数据（会清空成绩）：sudo RESET_DB=1 bash deploy/install-ubuntu.sh
@@ -9,6 +9,7 @@
 set -euo pipefail
 
 TOMCAT_VER="${TOMCAT_VER:-9.0.124}"
+MAVEN_VER="${MAVEN_VER:-3.9.11}"
 TOMCAT_HOME=/opt/tomcat9
 CONTEXT=score-sys
 DB_NAME=score_db
@@ -22,10 +23,17 @@ if [ "$(id -u)" -ne 0 ]; then
     echo "请用 sudo 运行：sudo bash deploy/install-ubuntu.sh"; exit 1
 fi
 
-step "1/6 安装 JDK 11、Maven、MySQL 8"
+step "1/6 安装 JDK 11、MySQL 8、Maven ${MAVEN_VER}"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y openjdk-11-jdk-headless maven mysql-server curl
+apt-get install -y openjdk-11-jdk-headless mysql-server curl
+# Ubuntu 22.04 软件源里的 maven 是 3.6.3，老师要求 3.8+，所以从 Apache 官方下载
+if [ ! -x /opt/maven/bin/mvn ]; then
+    curl -fL -o /tmp/maven.tgz "https://dlcdn.apache.org/maven/maven-3/${MAVEN_VER}/binaries/apache-maven-${MAVEN_VER}-bin.tar.gz" \
+      || curl -fL -o /tmp/maven.tgz "https://archive.apache.org/dist/maven/maven-3/${MAVEN_VER}/binaries/apache-maven-${MAVEN_VER}-bin.tar.gz"
+    mkdir -p /opt/maven && tar -xzf /tmp/maven.tgz -C /opt/maven --strip-components=1
+fi
+MVN=/opt/maven/bin/mvn
 JAVA_HOME_11=$(dirname "$(dirname "$(readlink -f /usr/lib/jvm/java-11-openjdk-*/bin/javac)")")
 echo "JAVA_HOME=$JAVA_HOME_11"
 systemctl enable --now mysql
@@ -88,7 +96,7 @@ systemctl daemon-reload
 
 step "5/6 Maven 打包（JDK 11）"
 cd "$APP_DIR"
-JAVA_HOME="$JAVA_HOME_11" mvn -q -B clean package -DskipTests
+JAVA_HOME="$JAVA_HOME_11" "$MVN" -q -B clean package -DskipTests
 systemctl stop tomcat9 2>/dev/null || true
 rm -rf "$TOMCAT_HOME/webapps/${CONTEXT}" "$TOMCAT_HOME/webapps/${CONTEXT}.war"
 cp "target/${CONTEXT}.war" "$TOMCAT_HOME/webapps/${CONTEXT}.war"
