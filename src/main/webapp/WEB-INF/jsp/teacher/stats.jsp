@@ -8,7 +8,7 @@
     <p class="sub">按课程统计已录入的成绩；及格率 = 成绩 ≥ 60 分的人数 ÷ 已录入人数。</p>
     <table>
         <tr>
-            <th>课程</th><th class="num">班级人数</th><th class="num">已录入</th>
+            <th>课程</th><th class="num">选课人数</th><th class="num">已录入</th>
             <th class="num">平均分</th><th class="num">最高分</th><th class="num">最低分</th>
             <th class="num">及格人数</th><th class="num">及格率</th><th></th>
         </tr>

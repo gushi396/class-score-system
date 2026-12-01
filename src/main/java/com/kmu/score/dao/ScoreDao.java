@@ -14,28 +14,29 @@ import java.util.List;
 
 public class ScoreDao {
 
-    /** 某门课程的全部学生及成绩（LEFT JOIN：未录入的学生 score 为 null） */
+    /** 某门课程的选课学生及成绩（LEFT JOIN：未录入的学生 score 为 null） */
     public List<ScoreRow> findByCourse(int courseId) throws SQLException {
         String sql = "SELECT st.id AS student_id, st.student_no, st.name AS student_name, st.class_name, "
                 + "c.id AS course_id, c.name AS course_name, c.credit, t.name AS teacher_name, sc.score, sc.updated_at "
                 + "FROM course c JOIN teacher t ON t.id = c.teacher_id "
-                + "CROSS JOIN student st "
+                + "JOIN course_student cs ON cs.course_id = c.id JOIN student st ON st.id = cs.student_id "
                 + "LEFT JOIN score sc ON sc.student_id = st.id AND sc.course_id = c.id "
                 + "WHERE c.id = ? ORDER BY st.student_no";
         return query(sql, courseId);
     }
 
-    /** 某学生全部课程的成绩（未录入的课程 score 为 null） */
+    /** 某学生所选课程的成绩（未录入的课程 score 为 null） */
     public List<ScoreRow> findByStudent(int studentId) throws SQLException {
         String sql = "SELECT st.id AS student_id, st.student_no, st.name AS student_name, st.class_name, "
                 + "c.id AS course_id, c.name AS course_name, c.credit, t.name AS teacher_name, sc.score, sc.updated_at "
-                + "FROM student st CROSS JOIN course c JOIN teacher t ON t.id = c.teacher_id "
+                + "FROM student st JOIN course_student cs ON cs.student_id = st.id "
+                + "JOIN course c ON c.id = cs.course_id JOIN teacher t ON t.id = c.teacher_id "
                 + "LEFT JOIN score sc ON sc.student_id = st.id AND sc.course_id = c.id "
                 + "WHERE st.id = ? ORDER BY c.id";
         return query(sql, studentId);
     }
 
-    /** 单个学生单门课程的成绩行（学生不存在时返回 null） */
+    /** 单个学生单门课程的成绩行（学生不存在或没有选这门课时返回 null） */
     public ScoreRow findOne(int studentId, int courseId) throws SQLException {
         for (ScoreRow r : findByStudent(studentId)) {
             if (r.getCourseId() == courseId) return r;
@@ -61,7 +62,7 @@ public class ScoreDao {
     /** 某教师所有课程的统计：平均分 / 最高 / 最低 / 及格人数 */
     public List<CourseStat> statsByTeacher(int teacherId) throws SQLException {
         String sql = "SELECT c.id, c.name, t.name AS teacher_name, "
-                + "(SELECT COUNT(*) FROM student) AS student_count, "
+                + "(SELECT COUNT(*) FROM course_student cs WHERE cs.course_id = c.id) AS student_count, "
                 + "COUNT(sc.score) AS scored, AVG(sc.score) AS avg_s, MAX(sc.score) AS max_s, MIN(sc.score) AS min_s, "
                 + "SUM(CASE WHEN sc.score >= 60 THEN 1 ELSE 0 END) AS pass_count "
                 + "FROM course c JOIN teacher t ON t.id = c.teacher_id "
@@ -87,6 +88,18 @@ public class ScoreDao {
             }
         }
         return list;
+    }
+
+    /** 学生在这门课是否已有成绩（有成绩时不允许移出课程） */
+    public boolean hasScore(int studentId, int courseId) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT 1 FROM score WHERE student_id = ? AND course_id = ?")) {
+            ps.setInt(1, studentId);
+            ps.setInt(2, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     private static Double toDouble(BigDecimal b) {

@@ -5,7 +5,7 @@
 <%@ include file="../common/header.jspf" %>
 <div class="card">
     <h2><c:out value="${course.name}"/> · 学生成绩</h2>
-    <p class="sub">共 ${rows.size()} 名学生，已录入 ${scoredCount} 人。分数低于 60 分标红。</p>
+    <p class="sub">共 ${rows.size()} 名选课学生，已录入 ${scoredCount} 人。分数低于 60 分标红。<a href="${ctx}/teacher/courseStudents.action?courseId=${course.id}">学生管理 →</a></p>
 
     <c:forEach items="${rows}" var="r">
         <c:if test="${savedId == r.studentId}">
@@ -34,6 +34,9 @@
                 </td>
             </tr>
         </c:forEach>
+        <c:if test="${empty rows}">
+            <tr><td colspan="6" class="empty">这门课程还没有学生，请先在“学生管理”中添加</td></tr>
+        </c:if>
     </table>
     <p style="margin-top:16px"><a href="${ctx}/teacher/courses.action">← 返回我的课程</a></p>
 </div>

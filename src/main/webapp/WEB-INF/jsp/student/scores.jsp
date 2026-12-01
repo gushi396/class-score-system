@@ -12,7 +12,7 @@
 </div>
 <div class="card">
     <h2>我的成绩</h2>
-    <p class="sub">班级：<c:out value="${me.className}"/></p>
+    <p class="sub">班级：<c:out value="${me.className}"/>　只显示已选的课程。</p>
     <table>
         <tr><th>序号</th><th>课程</th><th class="num">学分</th><th>任课教师</th><th class="num">成绩</th><th>结果</th></tr>
         <c:forEach items="${rows}" var="r" varStatus="st">
@@ -32,6 +32,9 @@
                 </c:choose>
             </tr>
         </c:forEach>
+        <c:if test="${empty rows}">
+            <tr><td colspan="6" class="empty">暂未选课</td></tr>
+        </c:if>
     </table>
 </div>
 <%@ include file="../common/footer.jspf" %>
