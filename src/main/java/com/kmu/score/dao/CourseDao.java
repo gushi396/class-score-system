@@ -3,6 +3,7 @@ package com.kmu.score.dao;
 import com.kmu.score.entity.Course;
 import com.kmu.score.util.DBUtil;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,7 +13,8 @@ import java.util.List;
 
 public class CourseDao {
 
-    private static final String BASE = "SELECT c.id, c.name, c.credit, c.teacher_id, t.name AS teacher_name "
+    private static final String BASE = "SELECT c.id, c.name, c.credit, c.teacher_id, t.name AS teacher_name, "
+            + "(SELECT COUNT(*) FROM course_student cs WHERE cs.course_id = c.id) AS student_count "
             + "FROM course c JOIN teacher t ON t.id = c.teacher_id ";
 
     /** 某教师任教的课程 */
@@ -40,6 +42,29 @@ public class CourseDao {
         }
     }
 
+    /** 添加课程，任课教师就是当前教师 */
+    public void insert(String name, BigDecimal credit, int teacherId) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("INSERT INTO course (name, credit, teacher_id) VALUES (?, ?, ?)")) {
+            ps.setString(1, name);
+            ps.setBigDecimal(2, credit);
+            ps.setInt(3, teacherId);
+            ps.executeUpdate();
+        }
+    }
+
+    /** 修改课程名和学分（WHERE 带上 teacher_id，只能改自己的课程） */
+    public boolean update(int courseId, int teacherId, String name, BigDecimal credit) throws SQLException {
+        try (Connection c = DBUtil.getConnection();
+             PreparedStatement ps = c.prepareStatement("UPDATE course SET name = ?, credit = ? WHERE id = ? AND teacher_id = ?")) {
+            ps.setString(1, name);
+            ps.setBigDecimal(2, credit);
+            ps.setInt(3, courseId);
+            ps.setInt(4, teacherId);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     private Course map(ResultSet rs) throws SQLException {
         Course co = new Course();
         co.setId(rs.getInt("id"));
@@ -47,6 +72,7 @@ public class CourseDao {
         co.setCredit(rs.getBigDecimal("credit"));
         co.setTeacherId(rs.getInt("teacher_id"));
         co.setTeacherName(rs.getString("teacher_name"));
+        co.setStudentCount(rs.getInt("student_count"));
         return co;
     }
 }

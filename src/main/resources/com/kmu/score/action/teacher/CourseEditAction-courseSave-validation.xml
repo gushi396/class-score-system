@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE validators PUBLIC
+        "-//Apache Struts//XWork Validator 1.0.3//EN"
+        "https://struts.apache.org/dtds/xwork-validator-1.0.3.dtd">
+<!-- 保存课程的校验（只对 courseSave 生效）。学分不是数字时由类型转换先报错（invalid.fieldvalue.credit）。 -->
+<validators>
+    <field name="name">
+        <field-validator type="requiredstring" short-circuit="true">
+            <message key="course.name.required"/>
+        </field-validator>
+        <field-validator type="stringlength">
+            <param name="maxLength">50</param>
+            <message key="course.name.length"/>
+        </field-validator>
+    </field>
+    <field name="credit">
+        <field-validator type="required" short-circuit="true">
+            <message key="course.credit.required"/>
+        </field-validator>
+        <field-validator type="double">
+            <param name="minInclusive">0.5</param>
+            <param name="maxInclusive">10</param>
+            <message key="course.credit.range"/>
+        </field-validator>
+    </field>
+</validators>

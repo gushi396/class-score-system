@@ -45,7 +45,7 @@ td.num, th.num { text-align: right; }
 .msg-ok { background: #edf9f0; border: 1px solid #b6e3c3; color: #1f7a3f; padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; }
 .msg-err { background: #fdf0f0; border: 1px solid #f1c0c0; color: #c53030; padding: 8px 12px; border-radius: 4px; margin-bottom: 16px; }
 .field-err { color: #c53030; font-size: 13px; margin-top: 4px; }
-ul.errorMessage, ul.actionError { list-style: none; margin: 0; padding: 0; }
+ul.errorMessage, ul.actionError, ul.actionMessage { list-style: none; margin: 0; padding: 0; }
 
 .summary { display: flex; gap: 16px; margin-bottom: 20px; }
 .summary .item { flex: 1; background: #fff; border: 1px solid #e2e6ec; border-radius: 6px; padding: 14px 18px; }

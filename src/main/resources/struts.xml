@@ -6,7 +6,9 @@
   J.4A 班级学生成绩管理系统 —— Struts 2 配置
   URL 规则：/命名空间/动作名.action
     /          login、doLogin、logout          （不需要登录）
-    /teacher   courses、scores、scoreEdit、scoreSave、stats   （teacherStack：必须是教师）
+    /teacher   courses、scores、scoreEdit、scoreSave、stats、
+               courseAdd、courseEdit、courseSave、courseStudents、enrollAdd、enrollClass、enrollRemove、
+               studentAdd、studentSave、studentEdit、studentUpdate   （teacherStack：必须是教师）
     /student   scores                           （studentStack：必须是学生）
 -->
 <struts>
@@ -26,6 +28,9 @@
             <interceptor-stack name="teacherStack">
                 <interceptor-ref name="loginCheck"><param name="role">TEACHER</param></interceptor-ref>
                 <interceptor-ref name="defaultStack"/>
+                <!-- 保存后重定向（redirectAction）时把提示信息暂存到 session，下一个页面取出显示；
+                     放在 defaultStack 之后，取出的错误提示不会让 workflow 拦截器返回 input -->
+                <interceptor-ref name="store"><param name="operationMode">AUTOMATIC</param></interceptor-ref>
             </interceptor-stack>
             <interceptor-stack name="studentStack">
                 <interceptor-ref name="loginCheck"><param name="role">STUDENT</param></interceptor-ref>
@@ -94,6 +99,18 @@
         </action>
         <action name="stats" class="com.kmu.score.action.teacher.StatsAction">
             <result>/WEB-INF/jsp/teacher/stats.jsp</result>
+        </action>
+
+        <!-- 添加 / 编辑课程；校验文件：CourseEditAction-courseSave-validation.xml -->
+        <action name="courseAdd" class="com.kmu.score.action.teacher.CourseEditAction" method="input">
+            <result name="input">/WEB-INF/jsp/teacher/course-edit.jsp</result>
+        </action>
+        <action name="courseEdit" class="com.kmu.score.action.teacher.CourseEditAction" method="input">
+            <result name="input">/WEB-INF/jsp/teacher/course-edit.jsp</result>
+        </action>
+        <action name="courseSave" class="com.kmu.score.action.teacher.CourseEditAction" method="save">
+            <result name="input">/WEB-INF/jsp/teacher/course-edit.jsp</result>
+            <result name="success" type="redirectAction">courses</result>
         </action>
     </package>
 

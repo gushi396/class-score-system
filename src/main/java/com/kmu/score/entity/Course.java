@@ -10,6 +10,8 @@ public class Course implements java.io.Serializable {
     private BigDecimal credit;
     private Integer teacherId;
     private String teacherName;
+    /** 选课人数 */
+    private int studentCount;
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -25,5 +27,8 @@ public class Course implements java.io.Serializable {
 
     public String getTeacherName() { return teacherName; }
     public void setTeacherName(String teacherName) { this.teacherName = teacherName; }
+
+    public int getStudentCount() { return studentCount; }
+    public void setStudentCount(int studentCount) { this.studentCount = studentCount; }
 
 }
