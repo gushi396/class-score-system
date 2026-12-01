@@ -1,0 +1,19 @@
+<%@ page contentType="text/html;charset=UTF-8" isErrorPage="true" %>
+<c:set var="pageTitle" value="出错了"/>
+<%@ include file="../common/header.jspf" %>
+<div class="card">
+    <h2>出错了</h2>
+    <c:choose>
+        <c:when test="${requestScope['javax.servlet.error.status_code'] == 404}">
+            <p>页面不存在。</p>
+        </c:when>
+        <c:otherwise>
+            <p>系统处理请求时发生错误，请稍后再试。</p>
+            <s:if test="exception != null">
+                <p class="empty">原因：<s:property value="exception.message"/></p>
+            </s:if>
+        </c:otherwise>
+    </c:choose>
+    <p><a class="btn btn-light" href="${ctx}/login.action">返回首页</a></p>
+</div>
+<%@ include file="../common/footer.jspf" %>

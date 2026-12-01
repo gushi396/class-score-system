@@ -1,0 +1,38 @@
+<%-- 公共头部：使用前 <c:set var="pageTitle"/> 和 <c:set var="nav"/>（当前菜单） --%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="s" uri="/struts-tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="me" value="${sessionScope.loginUser}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> - 班级学生成绩管理系统</title>
+    <link rel="stylesheet" href="${ctx}/static/css/style.css">
+</head>
+<body>
+<div class="topbar">
+    <div class="inner">
+        <span class="brand">班级学生成绩管理系统</span>
+        <nav>
+            <c:choose>
+                <c:when test="${me.teacher}">
+                    <a href="${ctx}/teacher/courses.action" class="${nav == 'courses' ? 'active' : ''}">我的课程</a>
+                    <a href="${ctx}/teacher/stats.action" class="${nav == 'stats' ? 'active' : ''}">成绩统计</a>
+                </c:when>
+                <c:when test="${me.student}">
+                    <a href="${ctx}/student/scores.action" class="active">我的成绩</a>
+                </c:when>
+            </c:choose>
+        </nav>
+        <c:if test="${me != null}">
+            <span class="user">
+                <c:out value="${me.name}"/>（${me.teacher ? '教师' : '学生'}）
+                <a href="${ctx}/logout.action">退出</a>
+            </span>
+        </c:if>
+    </div>
+</div>
+<div class="container">
