@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<% response.setStatus(403); %>
 <c:set var="pageTitle" value="无权访问"/>
 <%@ include file="../common/header.jspf" %>
 <div class="card">

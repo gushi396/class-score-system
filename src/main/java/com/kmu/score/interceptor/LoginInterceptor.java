@@ -5,6 +5,9 @@ import com.opensymphony.xwork2.Action;
 import com.opensymphony.xwork2.ActionInvocation;
 import com.opensymphony.xwork2.interceptor.AbstractInterceptor;
 
+import org.apache.struts2.ServletActionContext;
+
+import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 /**
@@ -31,6 +34,7 @@ public class LoginInterceptor extends AbstractInterceptor {
             return Action.LOGIN;
         }
         if (role != null && !role.equals(user.getRole())) {
+            ServletActionContext.getResponse().setStatus(HttpServletResponse.SC_FORBIDDEN);
             return "forbidden";
         }
         return invocation.invoke();

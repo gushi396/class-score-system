@@ -10,9 +10,9 @@
         </c:when>
         <c:otherwise>
             <p>系统处理请求时发生错误，请稍后再试。</p>
-            <s:if test="exception != null">
-                <p class="empty">原因：<s:property value="exception.message"/></p>
-            </s:if>
+            <c:if test="${not empty exception}">
+                <p class="empty">原因：<c:out value="${exception.message}"/></p>
+            </c:if>
         </c:otherwise>
     </c:choose>
     <p><a class="btn btn-light" href="${ctx}/login.action">返回首页</a></p>
