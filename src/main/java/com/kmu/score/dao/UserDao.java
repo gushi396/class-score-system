@@ -22,7 +22,8 @@ public class UserDao {
             ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
-                if (!BCrypt.checkpw(password, rs.getString("password_hash"))) return null;
+                if (!password.equals(rs.getString("password_hash"))) return null;
+
                 LoginUser u = new LoginUser();
                 u.setId(rs.getInt("id"));
                 u.setRole(teacher ? "TEACHER" : "STUDENT");
